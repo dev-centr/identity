@@ -1,0 +1,26 @@
+= Identity
+:description: Publishers host an identity file. Apps pin one variant of a mark.
+:page-audience: Developers
+:page-usage-context: Component home on the docs hub.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-03
+:page-context-surface: component-home
+
+A person or a company puts one JSON file on a host they control.
+An app fetches that file and pins one drawing of a mark.
+The human page on the site is for people.
+The JSON is for apps.
+
+Start with xref:tutorials/publish-a-first-identity-file.adoc[Publish a first identity file] when you are hosting the file.
+Use xref:how-to/pin-one-variant-from-an-app.adoc[Pin one variant from an app] when you are fetching one.
+The normative text is xref:reference/identity-document.adoc[Identity document].
+
+ifndef::page-context-active[]
+[.page-context.page-context-footer]
+****
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]

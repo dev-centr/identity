@@ -1,0 +1,74 @@
+= Publish a first identity file
+:description: Put an identity document on your own host so another app can pin your mark.
+:page-audience: Developers
+:page-usage-context: Tutorial on the docs hub.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-03
+:page-keywords: identity, well-known, mark
+
+You have a site and a symbol you want other apps to use.
+Those apps should not scrape your homepage.
+They should fetch one JSON file you host.
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+== Put the file where apps look
+
+Serve this URL with HTTPS:
+
+[source,text]
+----
+https://<your host>/.well-known/identity.json
+----
+
+The file names you, your own URL, and the role outsiders should pick.
+For a symbol, that role is `mark`.
+One slot holds the drawings of that symbol.
+Each drawing is a variant: a tag, an absolute URL, and the SHA-256 of the bytes.
+
+[source,json]
+----
+{
+  "spec": "1",
+  "name": "Ada Lovelace",
+  "url": "https://ada.example",
+  "use": { "default": "mark" },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://ada.example/.well-known/identity/mark/1.svg",
+          "sha256": "<lowercase hex of those exact bytes>",
+          "default": true
+        }
+      ]
+    }
+  ]
+}
+----
+
+Host the SVG at the URL you wrote.
+Do not change the bytes for tag `1`.
+A new drawing is a new tag.
+
+Add a page for people, and link the JSON and the SVG from it.
+Apps still fetch the JSON.
+They do not read that page.
+
+A full fictional file is `examples/person/` in the identity repository.
+The field rules are xref:reference/identity-document.adoc[Identity document].

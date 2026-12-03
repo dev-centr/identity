@@ -1,0 +1,18 @@
+= Changelog
+:toclevels: 3
+:page-audience: Maintainers
+:page-usage-context: Timeline on the docs hub.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-03
+
+Notable changes to the Identity protocol.
+
+== 2026-12-03
+
+=== Identity spec 1
+
+* Publishers host `https://<host>/.well-known/identity.json`. Consumers pin one variant by origin, document URL, variant id, tag, and SHA-256.
+* A slot's `variants` array is how one role and colorway rotates. Typed resolve ignores `extra` and does not walk `includes`.
+* The reference resolver and `identity-pin` implement those rules. A separate intermediate-language converter is not part of this repository.
+* Detail: xref:changelog-details/2026-12-03 - identity-spec-1.adoc[Identity spec 1].

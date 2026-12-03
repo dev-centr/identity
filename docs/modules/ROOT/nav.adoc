@@ -1,0 +1,6 @@
+* xref:index.adoc[Identity]
+* xref:tutorials/publish-a-first-identity-file.adoc[Publish a first identity file]
+* xref:how-to/pin-one-variant-from-an-app.adoc[Pin one variant from an app]
+* xref:explanation/why-the-publisher-hosts-the-file.adoc[Why the publisher hosts the file]
+* xref:reference/identity-document.adoc[Identity document]
+* xref:changelog.adoc[Changelog]

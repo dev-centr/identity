@@ -1,0 +1,24 @@
+= Why the publisher hosts the file
+:description: The publisher is the source of the icon. A catalog is not in the request.
+:page-audience: Developers
+:page-usage-context: Explanation on the docs hub.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-03
+:page-keywords: identity, publisher, catalog
+
+The file has to live somewhere the publisher can change on purpose, and somewhere an app can refuse a surprise.
+That place is the publisher's own site.
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+The essay is link:https://devcentr.org/blog/2026-12-03-the-catalog-is-not-where-the-icon-lives[The catalog is not where the icon lives].
+The rules the essay is about are xref:reference/identity-document.adoc[Identity document].

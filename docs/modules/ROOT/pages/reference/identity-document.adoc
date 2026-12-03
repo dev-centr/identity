@@ -1,0 +1,43 @@
+= Identity document
+:description: Where the Identity spec, the JSON Schema, and the reference resolver live.
+:page-audience: Developers
+:page-usage-context: Reference on the docs hub.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-03
+:page-keywords: identity, spec, schema
+
+Look up the field names and the resolution steps in the spec.
+This page points at that text.
+It does not replace it.
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+The normative spec is `spec/identity.adoc` in the identity repository:
+https://github.com/dev-centr/identity/blob/main/spec/identity.adoc
+
+The JSON Schema is `schema/identity.schema.json`.
+Spec version is `"1"`.
+Unknown fields are ignored.
+The well-known URI is `/.well-known/identity.json`.
+It is not filed with IANA.
+
+Fixed roles are `mark`, `wordmark`, `lockup`, and `app-icon`.
+Colorways are `full`, `mono`, `on-light`, and `on-dark`.
+A pin is origin, document URL, variant id, tag, and SHA-256.
+
+The reference resolver is `reference/resolve.mjs` (`resolveTyped`).
+The build command is `node reference/cli.mjs --pin pin.json --out build`.
+Conformance is `node conformance/run.mjs`.
+
+Language bindings for D, TypeScript, and mobile are outputs of a separate converter.
+That converter is not part of this repository.
+The document model it should read is the spec and the schema above.

@@ -1,0 +1,88 @@
+= Pin one variant from an app
+:description: Fetch one tagged identity file from a build step or from application code, and check its hash.
+:page-audience: Developers
+:page-usage-context: How-to on the docs hub.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-03
+:page-keywords: identity, pin, sha256
+
+You already know which publisher and which drawing you want.
+You pin that drawing.
+You do not ask a catalog, and you do not walk the publisher's list of other products.
+
+ifndef::page-context-active[]
+[.page-context.page-context-lead]
+****
+Audience role:: {page-audience}
+Original author:: {page-orig-author}
+Latest contributor:: {page-last-author}
+Last updated:: {page-last-edited}
+****
+endif::[]
+
+== Pin it in the build
+
+Write a pin file.
+`origin` is the publisher's origin.
+`document` is the identity JSON.
+`variant` and `tag` name one file.
+`sha256` is the hash you expect.
+
+[source,json]
+----
+{
+  "origin": "https://ada.example",
+  "document": "https://ada.example/.well-known/identity.json",
+  "role": "mark",
+  "colorway": "full",
+  "variant": "mark",
+  "tag": "1",
+  "sha256": "<64 lowercase hex characters>"
+}
+----
+
+From a checkout of `dev-centr/identity`:
+
+[source,text]
+----
+node reference/cli.mjs --pin pin.json --out build
+----
+
+`identity-pin` fetches the JSON, selects that variant, fetches the file, and refuses the bytes when the hash does not match.
+The command does not read the publisher's HTML.
+If the fetch is redirected to another origin, the pin you wrote stays the pin.
+
+== Pin it at runtime
+
+Application code, a website, and a desktop app use the same function.
+The package name is `@dev-centr/identity`.
+It lives in the `reference/` directory of the identity repository.
+It is the reference resolver, not a generated binding, and it is not on npm yet.
+
+[source,javascript]
+----
+import { resolveTyped, sha256Hex } from "@dev-centr/identity";
+
+const doc = await fetch(pin.document).then((res) => res.json());
+const resolved = resolveTyped(doc, {
+  role: pin.role,
+  colorway: pin.colorway,
+  variantId: pin.variant,
+  tag: pin.tag,
+  sha256: pin.sha256,
+  origin: pin.origin,
+  document: pin.document,
+});
+----
+
+`resolved.variants` is only the slot you selected.
+Rotating drawings stays inside that array.
+`resolved.pin` is origin, document URL, variant id, tag, and sha256.
+
+Check the file bytes with `sha256Hex` before you show them.
+A phone app uses this same pin.
+A generated mobile library is not in this repository.
+It would be an output of a separate converter, and that converter is not shipped here.
+
+The algorithm is xref:reference/identity-document.adoc[Identity document].

@@ -1,0 +1,145 @@
+:toc: macro
+:toclevels: 2
+:toc-title:
+:sectanchors:
+
+ifdef::env-github[]
+++++
+<a id="readme-top"></a>
+<div align="center">
+<a href="https://github.com/dev-centr/identity/graphs/contributors"><img src="https://img.shields.io/github/contributors/dev-centr/identity.svg?style=for-the-badge" alt="Contributors"></a>
+<a href="https://github.com/dev-centr/identity/network/members"><img src="https://img.shields.io/github/forks/dev-centr/identity.svg?style=for-the-badge" alt="Forks"></a>
+<a href="https://github.com/dev-centr/identity/stargazers"><img src="https://img.shields.io/github/stars/dev-centr/identity.svg?style=for-the-badge" alt="Stargazers"></a>
+<a href="https://github.com/dev-centr/identity/issues"><img src="https://img.shields.io/github/issues/dev-centr/identity.svg?style=for-the-badge" alt="Issues"></a>
+<a href="https://github.com/dev-centr/identity/blob/main/LICENSE"><img src="https://img.shields.io/github/license/dev-centr/identity.svg?style=for-the-badge" alt="License"></a>
+<br />
+<h3 align="center">Identity</h3>
+<p align="center">
+A publisher hosts one JSON file. An app pins one variant of a mark.<br />
+<br />
+<a href="https://docs.devcentr.org/identity/"><strong>Explore the docs »</strong></a>
+<br />
+<br />
+<a href="https://github.com/dev-centr/identity/issues">Report Bug</a>
+&middot;
+<a href="https://github.com/dev-centr/identity/issues">Request Feature</a>
+</p>
+</div>
+++++
+endif::[]
+
+ifndef::env-github[]
+= Identity
+
+A publisher hosts one JSON file. An app pins one variant of a mark.
+
+link:https://docs.devcentr.org/identity/[Explore the docs »]
+endif::[]
+
+++++
+<details>
+<summary>Table of Contents</summary>
+++++
+toc::[]
+++++
+</details>
+++++
+
+== About
+
+Identity is a small web protocol for people and for companies.
+The publisher hosts the document.
+A consumer fetches that host directly and pins one file by hash.
+A catalog may index publishers later.
+It is not in the fetch path.
+
+The well-known URI is `https://<host>/.well-known/identity.json`.
+That is the intended registration.
+This repository does not file an IANA registration.
+
+The normative text is link:spec/identity.adoc[spec/identity.adoc].
+The machine-readable shape is link:schema/identity.schema.json[schema/identity.schema.json].
+Worked documents are in `examples/`.
+
+== Who this is for
+
+Publishers who can put a file on a host they control, and developers who need to pin one variant from an app, a build, a website, or a desktop app.
+
+== Pin one file from a build
+
+`identity-pin` fetches the pinned document, checks SHA-256, and writes the bytes.
+It does not read HTML.
+
+[source,text]
+----
+node reference/cli.mjs --pin pin.json --out build
+----
+
+`pin.json` has `origin`, `document`, `role`, `colorway`, `variant`, `tag`, and `sha256`.
+
+The same rules are in the reference package `@dev-centr/identity` (`reference/resolve.mjs`, export `resolveTyped`).
+That package is the conformance implementation in this repository.
+It is not published to npm yet.
+It is not a generated binding from another language.
+
+[source,javascript]
+----
+import { resolveTyped } from "@dev-centr/identity";
+----
+
+Depend on the `reference/` directory until a registry release exists.
+The natural registry for that JavaScript package is npm.
+This pass does not publish it.
+
+== Language bindings
+
+A separate intermediate language was discussed as the converter that would emit D, TypeScript, and mobile bindings from one document model.
+That language is its own package.
+It is not in this repository: there is no compiler, no generator, and no vendored copy.
+
+The input that converter should read is this spec and `schema/identity.schema.json`.
+The bindings would be its outputs.
+They are not checked in here, because that converter was not found and is not built in this repo.
+
+== Conformance
+
+[source,text]
+----
+node conformance/run.mjs
+----
+
+The suite reads `conformance/fixtures/` and `conformance/expected.json`.
+It checks the reference resolver and the pin CLI.
+
+== Versioning
+
+Spec `"1"` accepts additive fields only.
+See link:VERSIONING.adoc[VERSIONING.adoc].
+
+== Built With
+
+|===
+| Role | Stack
+
+| Document
+| JSON, HTTPS
+
+| Reference resolver and CLI
+| Node.js
+
+| Docs
+| AsciiDoc on the DevCentr docs hub
+|===
+
+== Changelog
+
+link:CHANGELOG.adoc[CHANGELOG.adoc] points at the published changelog.
+
+== License
+
+link:LICENSE[MIT]
+
+== Contact
+
+* Org: link:https://github.com/dev-centr[dev-centr]
+* Issues: link:https://github.com/dev-centr/identity/issues[github.com/dev-centr/identity/issues]

@@ -1,0 +1,19 @@
+= 2026-12-03
+:hide-page:
+:navtree-parent: changelog.adoc
+:page-audience: Maintainers
+:page-usage-context: Changelog detail on the docs hub.
+:page-orig-author: Ryan Johnson
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-12-03
+
+== Identity spec 1
+
+The first public package of the Identity protocol.
+A publisher hosts the document.
+A consumer fetches that URL and pins one variant.
+Catalog sites are not in the fetch path.
+
+The reference implementation is one Node resolver and the `identity-pin` command.
+Bindings in other languages wait on a separate converter.
+That converter is not in this repository.
