@@ -1,0 +1,165 @@
+{
+  "valid": [
+    "hash",
+    "default-variant",
+    "first-variant",
+    "fallback-full",
+    "fallback-default",
+    "unknown-default",
+    "catalog",
+    "child",
+    "parent",
+    "cycle-a",
+    "cycle-b",
+    "relation",
+    "sponsor"
+  ],
+  "invalid": [
+    "missing-spec",
+    "bad-spec",
+    "http-url",
+    "empty-variants",
+    "two-defaults",
+    "relative-url",
+    "bad-sha",
+    "uppercase-sha"
+  ],
+  "resolve": [
+    {
+      "name": "default variant is the flagged one",
+      "document": "default-variant",
+      "ok": true,
+      "variant": "b",
+      "rotation": [
+        "a",
+        "b",
+        "c"
+      ],
+      "request": {
+        "role": "mark",
+        "colorway": "full"
+      }
+    },
+    {
+      "name": "first variant is the default when none is flagged",
+      "document": "first-variant",
+      "ok": true,
+      "variant": "a",
+      "rotation": [
+        "a",
+        "b"
+      ],
+      "request": {
+        "role": "mark",
+        "colorway": "full"
+      }
+    },
+    {
+      "name": "rotation stays inside the slot",
+      "document": "default-variant",
+      "ok": true,
+      "variant": "c",
+      "rotation": [
+        "a",
+        "b",
+        "c"
+      ],
+      "request": {
+        "role": "mark",
+        "colorway": "full",
+        "variantId": "c",
+        "tag": "3"
+      }
+    },
+    {
+      "name": "missing colorway falls back to full",
+      "document": "fallback-full",
+      "ok": true,
+      "variant": "mark",
+      "request": {
+        "role": "mark",
+        "colorway": "mono"
+      }
+    },
+    {
+      "name": "missing role falls back to use.default full",
+      "document": "fallback-default",
+      "ok": true,
+      "variant": "word",
+      "request": {
+        "role": "app-icon",
+        "colorway": "on-dark"
+      }
+    },
+    {
+      "name": "unknown role is ignored by typed resolve",
+      "document": "unknown-default",
+      "ok": false,
+      "request": {
+        "role": "mark",
+        "colorway": "full"
+      }
+    },
+    {
+      "name": "requested unknown role is ignored",
+      "document": "catalog",
+      "ok": false,
+      "request": {
+        "role": "mascot",
+        "colorway": "full"
+      }
+    }
+  ],
+  "catalog": {
+    "document": "catalog",
+    "ids": [
+      "mark",
+      "mascot",
+      "poster"
+    ],
+    "typedVariant": "mark"
+  },
+  "knownPin": {
+    "document": "parent",
+    "child": "child",
+    "childVariant": "child-mark",
+    "request": {
+      "role": "mark",
+      "colorway": "full"
+    }
+  },
+  "discovery": {
+    "start": "relation",
+    "ids": [
+      "sponsor"
+    ],
+    "urls": {
+      "hash": "https://hash.example/.well-known/identity.json",
+      "parent": "https://parent.example/.well-known/identity.json",
+      "child": "https://child.example/.well-known/identity.json",
+      "cycle-a": "https://cycle-a.example/.well-known/identity.json",
+      "cycle-b": "https://cycle-b.example/.well-known/identity.json",
+      "relation": "https://relation.example/.well-known/identity.json",
+      "sponsor": "https://sponsor.example/.well-known/identity.json"
+    }
+  },
+  "cycle": {
+    "start": "cycle-a"
+  },
+  "hash": {
+    "document": "hash",
+    "bytes": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 8 8\"><circle cx=\"4\" cy=\"4\" r=\"3\"/></svg>",
+    "wrongBytes": "not-the-mark"
+  },
+  "cli": {
+    "pin": {
+      "origin": "https://hash.example",
+      "document": "https://hash.example/.well-known/identity.json",
+      "role": "mark",
+      "colorway": "full",
+      "variant": "mark",
+      "tag": "1",
+      "sha256": "f86dae5ef0366e833baf5b4d787721acf63f21b6758883fca0ecf8b47635dc08"
+    }
+  }
+}

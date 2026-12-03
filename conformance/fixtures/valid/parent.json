@@ -1,0 +1,17 @@
+{
+  "spec": "1",
+  "name": "Parent",
+  "url": "https://parent.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [],
+  "includes": [
+    {
+      "id": "child",
+      "name": "Child",
+      "relation": "product",
+      "url": "https://child.example/.well-known/identity.json"
+    }
+  ]
+}

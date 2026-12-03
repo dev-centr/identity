@@ -1,0 +1,9 @@
+{
+  "spec": "1",
+  "name": "Sponsor",
+  "url": "https://sponsor.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": []
+}

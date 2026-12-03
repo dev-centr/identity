@@ -1,0 +1,33 @@
+{
+  "spec": "1",
+  "name": "Relation",
+  "url": "https://relation.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://relation.example/mark.svg",
+          "sha256": "6201eb4dccc956cc4fa3a78dca0c2888177ec52efd48f125df214f046eb43138",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "includes": [
+    {
+      "id": "sponsor",
+      "name": "Sponsor",
+      "relation": "sponsor",
+      "url": "https://sponsor.example/.well-known/identity.json"
+    }
+  ]
+}

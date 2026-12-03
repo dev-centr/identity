@@ -1,0 +1,25 @@
+{
+  "spec": "1",
+  "name": "Child",
+  "url": "https://child.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "child-mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://child.example/mark.svg",
+          "sha256": "ddc9e669194254cef019a29d3619a2c16592e5d52e1a81e98b01bd52319149a3",
+          "default": true
+        }
+      ]
+    }
+  ]
+}

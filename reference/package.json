@@ -1,0 +1,14 @@
+{
+  "name": "@dev-centr/identity",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reference resolver and identity-pin CLI for the Identity protocol. Not an intermediate-language binding.",
+  "exports": {
+    ".": "./resolve.mjs"
+  },
+  "bin": {
+    "identity-pin": "./cli.mjs"
+  },
+  "license": "MIT"
+}

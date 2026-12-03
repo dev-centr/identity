@@ -1,0 +1,9 @@
+{
+  "spec": "2",
+  "name": "X",
+  "url": "https://x.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": []
+}

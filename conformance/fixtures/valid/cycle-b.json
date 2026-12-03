@@ -1,0 +1,17 @@
+{
+  "spec": "1",
+  "name": "Cycle B",
+  "url": "https://cycle-b.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [],
+  "includes": [
+    {
+      "id": "a",
+      "name": "Cycle A",
+      "relation": "product",
+      "url": "https://cycle-a.example/.well-known/identity.json"
+    }
+  ]
+}

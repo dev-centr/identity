@@ -1,0 +1,42 @@
+{
+  "spec": "1",
+  "name": "Northwind",
+  "url": "https://northwind.example",
+  "use": {
+    "default": "mark",
+    "note": {
+      "mark": "Symbol only."
+    }
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://northwind.example/.well-known/identity/mark/1.svg",
+          "sha256": "0f1e3bdb2e5f44f75932eac236118ed2ab464dd728d816467af1c98c87b4a7c7",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "includes": [
+    {
+      "id": "ledger",
+      "name": "Ledger",
+      "relation": "product",
+      "url": "https://ledger.example/.well-known/identity.json"
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "relation": "product",
+      "url": "https://northwind.example/.well-known/identity/lantern.json"
+    }
+  ]
+}

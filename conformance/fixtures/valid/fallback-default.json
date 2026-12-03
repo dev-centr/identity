@@ -1,0 +1,40 @@
+{
+  "spec": "1",
+  "name": "Fallback default",
+  "url": "https://word.example",
+  "use": {
+    "default": "wordmark"
+  },
+  "resources": [
+    {
+      "id": "wordmark-on-dark",
+      "role": "wordmark",
+      "colorway": "on-dark",
+      "variants": [
+        {
+          "id": "dark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://word.example/dark.svg",
+          "sha256": "e6bb5689beec52c4672bd4df92c3613d128d30cdc2b704f76953fe43d89c4ae8",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "wordmark",
+      "role": "wordmark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "word",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://word.example/word.svg",
+          "sha256": "98c1eb4ee93476743763878fcb96a25fbc9a175074d64004779ecb5242f645e6",
+          "default": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "spec": "1",
+  "name": "Harbor Studio",
+  "url": "https://harbor.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://harbor.example/.well-known/identity/mark/1.svg",
+          "sha256": "ed9d03283b9531d00da2ab73f7a3fb9f08b136cce8fa8eaf615fb6b854b5115d",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "mascot",
+      "role": "mascot",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mascot",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://harbor.example/.well-known/identity/mascot/1.svg",
+          "sha256": "9968bbecc110d75d9a42fd6d0e61df204b1a9b8fd7047a18d2bc82264d9274a1",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "extra": [
+    {
+      "id": "poster",
+      "name": "Season poster",
+      "mediaType": "image/svg+xml",
+      "url": "https://harbor.example/.well-known/identity/poster/1.svg",
+      "sha256": "9968bbecc110d75d9a42fd6d0e61df204b1a9b8fd7047a18d2bc82264d9274a1",
+      "tag": "1",
+      "season": "spring"
+    }
+  ]
+}

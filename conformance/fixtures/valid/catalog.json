@@ -1,0 +1,51 @@
+{
+  "spec": "1",
+  "name": "Catalog",
+  "url": "https://catalog.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://catalog.example/mark.svg",
+          "sha256": "6201eb4dccc956cc4fa3a78dca0c2888177ec52efd48f125df214f046eb43138",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "mascot",
+      "role": "mascot",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mascot",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://catalog.example/mascot.svg",
+          "sha256": "5d207afcf05d1494d2a61182cd14d5f4f15f0ede9784a32b0d8bc4be444443f8",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "extra": [
+    {
+      "id": "poster",
+      "name": "Poster",
+      "mediaType": "image/svg+xml",
+      "url": "https://catalog.example/poster.svg",
+      "sha256": "293b9207228b7854bc3ccb2959ebea1583e066d41983124a5b381d6fdf6575f8",
+      "tag": "1",
+      "credit": "studio"
+    }
+  ]
+}

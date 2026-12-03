@@ -1,0 +1,16 @@
+{
+  "spec": "1",
+  "name": "X",
+  "url": "https://x.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": []
+    }
+  ]
+}

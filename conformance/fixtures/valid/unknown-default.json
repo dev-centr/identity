@@ -1,0 +1,25 @@
+{
+  "spec": "1",
+  "name": "Unknown default",
+  "url": "https://mascot.example",
+  "use": {
+    "default": "mascot"
+  },
+  "resources": [
+    {
+      "id": "mascot",
+      "role": "mascot",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mascot",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://mascot.example/mascot.svg",
+          "sha256": "5d207afcf05d1494d2a61182cd14d5f4f15f0ede9784a32b0d8bc4be444443f8",
+          "default": true
+        }
+      ]
+    }
+  ]
+}

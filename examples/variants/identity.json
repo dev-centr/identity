@@ -1,0 +1,42 @@
+{
+  "spec": "1",
+  "name": "Variants",
+  "url": "https://variants.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "orbit",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://variants.example/.well-known/identity/mark/1.svg",
+          "sha256": "84564a8438d18b6d04de0053b9f3ae07509a13a0a1702a1c3d4cb7b418a9533e",
+          "label": "Orbit"
+        },
+        {
+          "id": "seal",
+          "tag": "2",
+          "mediaType": "image/svg+xml",
+          "url": "https://variants.example/.well-known/identity/mark/2.svg",
+          "sha256": "67d7eb956307c24c55bb02a37a00fe0d988d57060af0956e4e29d773ffd75870",
+          "label": "Seal",
+          "default": true
+        },
+        {
+          "id": "spark",
+          "tag": "3",
+          "mediaType": "image/svg+xml",
+          "url": "https://variants.example/.well-known/identity/mark/3.svg",
+          "sha256": "7a2d448f09a790448c3df4cd93bcaa56ce8d0b1f9bc8d954655ffcaa196e5aad",
+          "label": "Spark"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "spec": "1",
+  "name": "X",
+  "url": "https://x.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://x.example/mark.svg",
+          "sha256": "abcd",
+          "default": true
+        }
+      ]
+    }
+  ]
+}

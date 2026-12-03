@@ -1,0 +1,29 @@
+{
+  "spec": "1",
+  "name": "Ada Lovelace",
+  "url": "https://ada.example",
+  "use": {
+    "default": "mark",
+    "note": {
+      "mark": "Symbol only."
+    }
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://ada.example/.well-known/identity/mark/1.svg",
+          "sha256": "57daf293aa5aecb5d3d707a4c3313109efa8c552cb391450d2a19ea2397e563f",
+          "default": true,
+          "label": "Circle"
+        }
+      ]
+    }
+  ]
+}

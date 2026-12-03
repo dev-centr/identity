@@ -1,0 +1,25 @@
+{
+  "spec": "1",
+  "name": "Ledger",
+  "url": "https://ledger.example",
+  "use": {
+    "default": "mark"
+  },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://ledger.example/.well-known/identity/mark/1.svg",
+          "sha256": "66154e8b751624705203cda9f9538c15bdf4298e643e3392abae040e6a879876",
+          "default": true
+        }
+      ]
+    }
+  ]
+}
