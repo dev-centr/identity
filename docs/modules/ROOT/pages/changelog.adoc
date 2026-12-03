@@ -3,7 +3,7 @@
 :page-audience: Maintainers
 :page-usage-context: Timeline on the docs hub.
 :page-orig-author: Ryan Johnson
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=gemini-4-neon
 :page-last-edited: 2026-12-03
 
 Notable changes to the Identity protocol.
@@ -12,7 +12,7 @@ Notable changes to the Identity protocol.
 
 === Identity spec 1
 
-* Publishers host `https://<host>/.well-known/identity.json`. Consumers pin one variant by origin, document URL, variant id, tag, and SHA-256.
-* A slot's `variants` array is how one role and colorway rotates. Typed resolve ignores `extra` and does not walk `includes`.
-* The reference resolver and `identity-pin` implement those rules. A separate intermediate-language converter is not part of this repository.
+* Published spec `"1"` for self-hosted brand manifests at `https://<host>/.well-known/identity.json`, with consumer pinning by `origin`, `document`, `variant`, `tag`, and lowercase hex `sha256`.
+* Defined slot-based `variants` rotation within a role and colorway, keeping typed resolution focused on fixed slots while ignoring `extra` and leaving `includes` to discovery.
+* Added the zero-dependency Node.js reference resolver (`reference/resolve.mjs`), the `identity-pin` build CLI (`reference/cli.mjs`), and the conformance suite (`conformance/run.mjs`). Cross-language bindings remain out of scope for this repository.
 * Detail: xref:changelog-details/2026-12-03 - identity-spec-1.adoc[Identity spec 1].

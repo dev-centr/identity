@@ -4,16 +4,13 @@
 :page-audience: Maintainers
 :page-usage-context: Changelog detail on the docs hub.
 :page-orig-author: Ryan Johnson
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=gemini-4-neon
 :page-last-edited: 2026-12-03
 
 == Identity spec 1
 
-The first public package of the Identity protocol.
-A publisher hosts the document.
-A consumer fetches that URL and pins one variant.
-Catalog sites are not in the fetch path.
+This is the first public release of the Identity protocol.
+Publishers serve a single JSON manifest from their own domain at `/.well-known/identity.json`, and apps fetch it directly over HTTPS to pin a specific variant by tag and SHA-256 hash—keeping catalogs out of the runtime fetch path.
 
-The reference implementation is one Node resolver and the `identity-pin` command.
-Bindings in other languages wait on a separate converter.
-That converter is not in this repository.
+The repository ships with a zero-dependency Node.js reference resolver, the `identity-pin` build CLI, and a conformance suite.
+Bindings for other languages will be produced by a separate converter outside this repository.

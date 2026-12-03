@@ -1,15 +1,14 @@
 = Publish a first identity file
-:description: Put an identity document on your own host so another app can pin your mark.
+:description: Host an identity manifest on your own domain so apps can fetch and pin your official mark by SHA-256.
 :page-audience: Developers
 :page-usage-context: Tutorial on the docs hub.
 :page-orig-author: Ryan Johnson
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=gemini-4-neon
 :page-last-edited: 2026-12-03
 :page-keywords: identity, well-known, mark
 
-You have a site and a symbol you want other apps to use.
-Those apps should not scrape your homepage.
-They should fetch one JSON file you host.
+If you have a website and a symbol you want other apps to display reliably, you shouldn't have to hope they scrape the right favicon or copy an outdated PNG.
+Publishing a single JSON manifest on your domain gives software one authoritative place to look—and lets it verify the exact bytes it downloads.
 
 ifndef::page-context-active[]
 [.page-context.page-context-lead]
@@ -21,19 +20,17 @@ Last updated:: {page-last-edited}
 ****
 endif::[]
 
-== Put the file where apps look
+== Serve the manifest over HTTPS
 
-Serve this URL with HTTPS:
+Publish your identity document at:
 
 [source,text]
 ----
-https://<your host>/.well-known/identity.json
+https://<your-host>/.well-known/identity.json
 ----
 
-The file names you, your own URL, and the role outsiders should pick.
-For a symbol, that role is `mark`.
-One slot holds the drawings of that symbol.
-Each drawing is a variant: a tag, an absolute URL, and the SHA-256 of the bytes.
+At minimum, the file names who you are, links to your site, and sets `use.default` to the role apps should pick when they just want your icon (for a symbol, that role is `mark`).
+Each entry in `resources` defines a slot for one role and colorway, and each variant inside that slot carries an immutable `tag`, an absolute `https://` URL, and the lowercase hex SHA-256 digest of the asset bytes:
 
 [source,json]
 ----
@@ -62,13 +59,18 @@ Each drawing is a variant: a tag, an absolute URL, and the SHA-256 of the bytes.
 }
 ----
 
-Host the SVG at the URL you wrote.
-Do not change the bytes for tag `1`.
-A new drawing is a new tag.
+== Keep tagged files immutable
 
-Add a page for people, and link the JSON and the SVG from it.
-Apps still fetch the JSON.
-They do not read that page.
+Host the SVG at the exact URL declared in the manifest, and never overwrite the bytes at tag `1`.
+When you redesign or tweak the mark, publish the updated artwork under a new tag (such as `2`) and mark the new variant as `"default": true`.
+Existing apps pinned to tag `1` keep passing hash verification until they choose to update.
 
-A full fictional file is `examples/person/` in the identity repository.
-The field rules are xref:reference/identity-document.adoc[Identity document].
+== Link it from your brand page
+
+If you keep a human-facing brand or press page on your site, link directly to your `identity.json` and tagged asset files from it.
+People can browse and download what they need there, while apps go straight to the JSON manifest without parsing your HTML.
+
+== Next steps
+
+* Browse a complete worked example under `examples/person/` in the `dev-centr/identity` repository.
+* Check the full field and validation rules in xref:reference/identity-document.adoc[Identity document].

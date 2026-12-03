@@ -1,15 +1,14 @@
 = Pin one variant from an app
-:description: Fetch one tagged identity file from a build step or from application code, and check its hash.
+:description: Fetch a tagged identity asset at build time or runtime and verify its SHA-256 hash.
 :page-audience: Developers
 :page-usage-context: How-to on the docs hub.
 :page-orig-author: Ryan Johnson
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=gemini-4-neon
 :page-last-edited: 2026-12-03
 :page-keywords: identity, pin, sha256
 
-You already know which publisher and which drawing you want.
-You pin that drawing.
-You do not ask a catalog, and you do not walk the publisher's list of other products.
+When your app already knows which publisher and mark it wants to display, pin that exact variant directly.
+You fetch straight from the publisher's manifest—there is no catalog in the middle, and no need to traverse `includes` for related products.
 
 ifndef::page-context-active[]
 [.page-context.page-context-lead]
@@ -21,13 +20,9 @@ Last updated:: {page-last-edited}
 ****
 endif::[]
 
-== Pin it in the build
+== Pin during a build step
 
-Write a pin file.
-`origin` is the publisher's origin.
-`document` is the identity JSON.
-`variant` and `tag` name one file.
-`sha256` is the hash you expect.
+Create a `pin.json` file that records the publisher's `origin`, the `document` URL, the `role` and `colorway` you want, the `variant` id and `tag`, and the expected lowercase hex `sha256` digest:
 
 [source,json]
 ----
@@ -42,23 +37,20 @@ Write a pin file.
 }
 ----
 
-From a checkout of `dev-centr/identity`:
+From a local checkout of `dev-centr/identity`, run the reference CLI:
 
 [source,text]
 ----
 node reference/cli.mjs --pin pin.json --out build
 ----
 
-`identity-pin` fetches the JSON, selects that variant, fetches the file, and refuses the bytes when the hash does not match.
-The command does not read the publisher's HTML.
-If the fetch is redirected to another origin, the pin you wrote stays the pin.
+The `identity-pin` CLI fetches the JSON manifest over HTTPS, resolves the pinned variant, downloads the asset, and rejects the response if the SHA-256 digest does not match.
+It never reads the publisher's HTML.
+Even if the HTTP request redirects to another origin, your pin retains the original `origin` and `document` URL, and the downloaded bytes still must match `sha256`.
 
-== Pin it at runtime
+== Resolve and verify at runtime
 
-Application code, a website, and a desktop app use the same function.
-The package name is `@dev-centr/identity`.
-It lives in the `reference/` directory of the identity repository.
-It is the reference resolver, not a generated binding, and it is not on npm yet.
+Websites, desktop apps, and backend services use the same resolution logic through the reference resolver (`@dev-centr/identity`, located in `reference/` inside the repository and not yet published to npm):
 
 [source,javascript]
 ----
@@ -76,13 +68,10 @@ const resolved = resolveTyped(doc, {
 });
 ----
 
-`resolved.variants` is only the slot you selected.
-Rotating drawings stays inside that array.
-`resolved.pin` is origin, document URL, variant id, tag, and sha256.
+`resolved.variants` is scoped to the single slot you selected, so letting a user switch between alternates stays within that role and colorway.
+`resolved.pin` returns the normalized pin record (`origin`, `document`, `variant`, `tag`, and `sha256`).
 
-Check the file bytes with `sha256Hex` before you show them.
-A phone app uses this same pin.
-A generated mobile library is not in this repository.
-It would be an output of a separate converter, and that converter is not shipped here.
+Always verify the downloaded file bytes with `sha256Hex` before rendering or caching them.
+Mobile apps follow the exact same pin contract, though generated mobile bindings are out of scope for this repository—they are intended to come from a separate converter built against the spec and schema.
 
-The algorithm is xref:reference/identity-document.adoc[Identity document].
+For the full fallback and validation algorithm, see xref:reference/identity-document.adoc[Identity document].

@@ -1,20 +1,21 @@
 = Identity
-:description: Publishers host an identity file. Apps pin one variant of a mark.
+:description: Self-hosted brand assets at /.well-known/identity.json—fetched directly from the publisher and pinned by SHA-256.
 :page-audience: Developers
 :page-usage-context: Component home on the docs hub.
 :page-orig-author: Ryan Johnson
-:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-author: name=Ryan Johnson; harness=Antigravity; model=gemini-4-neon
 :page-last-edited: 2026-12-03
 :page-context-surface: component-home
 
-A person or a company puts one JSON file on a host they control.
-An app fetches that file and pins one drawing of a mark.
-The human page on the site is for people.
-The JSON is for apps.
+Identity is a lightweight JSON manifest that a person or company hosts on their own domain at `/.well-known/identity.json`.
+Instead of scraping brand pages or relying on a third-party icon CDN, apps fetch the manifest directly over HTTPS, pick the exact logo or mark slot they need, and pin the file by its SHA-256 hash.
 
-Start with xref:tutorials/publish-a-first-identity-file.adoc[Publish a first identity file] when you are hosting the file.
-Use xref:how-to/pin-one-variant-from-an-app.adoc[Pin one variant from an app] when you are fetching one.
-The normative text is xref:reference/identity-document.adoc[Identity document].
+Your brand page stays built for people; the JSON manifest is built for software.
+
+* **Publishing your own assets?** Start with xref:tutorials/publish-a-first-identity-file.adoc[Publish a first identity file].
+* **Fetching someone else's mark?** Follow xref:how-to/pin-one-variant-from-an-app.adoc[Pin one variant from an app].
+* **Curious about the architecture?** Read xref:explanation/why-the-publisher-hosts-the-file.adoc[Why the publisher hosts the file].
+* **Need the exact field rules?** Go to xref:reference/identity-document.adoc[Identity document].
 
 ifndef::page-context-active[]
 [.page-context.page-context-footer]
