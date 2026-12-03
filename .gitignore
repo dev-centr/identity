@@ -1,0 +1,20 @@
+# allow-list
+*
+!*/
+!.gitignore
+!.gitattributes
+!LICENSE
+!README.adoc
+!CHANGELOG.adoc
+!VERSIONING.adoc
+!spec/**/*.adoc
+!schema/**/*.json
+!reference/**/*.mjs
+!reference/package.json
+!examples/**/*.json
+!examples/**/*.svg
+!conformance/**/*.mjs
+!conformance/**/*.json
+!docs/**/*.adoc
+!docs/**/*.yml
+!.github/**/*.yml

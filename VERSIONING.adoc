@@ -1,0 +1,10 @@
+= Versioning
+
+The document field `spec` is `"1"`.
+
+Within spec 1, changes are additive.
+A consumer ignores object fields it does not know.
+Removing a field, changing the meaning of a field, or changing the resolution steps requires a new `spec` string.
+
+The well-known URI `/.well-known/identity.json` is the intended name for this document.
+This project does not file an IANA registration.

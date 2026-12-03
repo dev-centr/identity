@@ -1,0 +1,225 @@
+= Identity
+:toc:
+:sectanchors:
+
+A publisher hosts one JSON document.
+An app fetches that document and pins one file.
+Spec version 1.
+Additive changes only: a consumer ignores object fields it does not know.
+A break in meaning uses a new `spec` string.
+
+== Location
+
+The document is fetched with GET from `https://<host>/.well-known/identity.json`.
+The scheme is HTTPS.
+That path is the intended well-known URI (RFC 8615).
+This specification does not register the URI with IANA.
+
+Apps fetch the JSON.
+They do not scrape the publisher's HTML brand page.
+That page is the door for a person.
+It should link to the raw JSON and to the tagged files.
+
+A publisher hosts the document on a host they control.
+A consumer fetches the publisher directly.
+A catalog site may later index publishers by reading this document.
+A catalog is not in the fetch path.
+There is no icon service and no account in the middle.
+
+DNS TXT is not the document.
+A future optional DNS TXT pointer, for a typed name whose site is on a different host, is non-normative future work.
+This version does not use DNS.
+
+== Document
+
+[cols="1,2"]
+|===
+| Field | Meaning
+
+| `spec`
+| The string `"1"`.
+
+| `name`
+| The subject's name.
+
+| `url`
+| The subject's own URL. Absolute `https`.
+
+| `use.default`
+| The role an outsider picks when they only want "their icon".
+
+| `use.note`
+| Optional object of role to a short guidance string.
+
+| `resources`
+| Slots. One slot is one role and one colorway.
+
+| `includes`
+| Optional links to other identity documents. Discovery only.
+
+| `extra`
+| Optional assets that are not a request for a fixed type.
+|===
+
+== Roles and colorways
+
+Fixed roles:
+
+|===
+| Role | Use
+
+| `mark`
+| Symbol. Default for someone else's interface.
+
+| `wordmark`
+| Name only.
+
+| `lockup`
+| The subject's own logo: symbol plus name. Often the wrong file to embed in someone else's interface.
+
+| `app-icon`
+| Application icon.
+|===
+
+Unknown roles are allowed.
+A typed consumer ignores them.
+A catalog indexes them.
+
+Colorways: `full` (the default when a colorway is omitted), `mono`, `on-light`, `on-dark`.
+
+== Slots and variants
+
+Each resource slot has `id`, `role`, `colorway`, and `variants`.
+
+`id` is a stable slot id.
+
+`variants` is how an app rotates among versions of one type without a second schema.
+Each variant has:
+
+|===
+| Field | Meaning
+
+| `id`
+| Stable variant id.
+
+| `tag`
+| Immutable revision token. A new drawing is a new tag.
+
+| `mediaType`
+| Media type of the bytes.
+
+| `url`
+| Absolute `https` URL. Immutable for that tag.
+
+| `sha256`
+| Lowercase hex SHA-256 of the bytes.
+
+| `label`
+| Optional short name.
+
+| `default`
+| Optional boolean. At most one variant in a slot is `true`. If none is, the first variant is the default.
+|===
+
+== Includes
+
+An `includes` entry has `id`, `name`, `relation`, and `url`.
+
+`relation` `"product"` is the known value.
+A typed app ignores an unknown relation.
+A catalog still shows it.
+
+`url` is the absolute URL of the child `identity.json`.
+The parent does not copy the child's resource bytes.
+A child may live on the product's own origin, or at a company-hosted URL when the product has no domain.
+A child uses this same schema and may include its own children.
+
+A consumer that already knows the product pins that document and fetches it directly.
+It does not walk `includes` to resolve a known pin.
+`includes` is for discovery.
+A discovery walk guards against cycles.
+
+== Extra
+
+`extra` is the rest of a brand package.
+Typed resolution ignores `extra` completely.
+A site that indexes a whole brand loads `resources` (every variant, including unknown roles) and `extra`.
+
+Each extra entry has `id`, `name` or `label`, `mediaType`, `url`, `sha256`, and `tag`.
+Further fields are allowed so a catalog can keep publisher-specific metadata.
+
+== Resolution
+
+Normative for a typed consumer:
+
+. Fetch the pinned document URL directly. Do not walk `includes`.
+. Choose the slot with the requested role and colorway. Ignore slots whose role is not one of the fixed roles.
+. If that slot is missing, choose the same role with colorway `full`.
+. If that slot is missing, choose the slot whose role is `use.default`, when that role is a fixed role, preferring colorway `full`.
+. Within the chosen slot, use the variant with `default` true. If none has it, use `variants[0]`.
+. An app that wants to rotate uses only that slot's `variants` array. It does not open `extra` and it does not walk `includes`.
+. Verify `sha256` before use. A mismatch is a failure.
+. A pin is origin + document URL + variant id + tag + sha256.
+
+An empty `variants` array is a failure.
+A request for a role outside the fixed set is a failure for typed resolve.
+A catalog may still list that slot.
+
+== Security
+
+HTTPS only.
+Trust the hash pin, not a catalog's copy of the file.
+The URL for a tag is immutable.
+A redirect that changes origin does not change the pin.
+The hash still has to match the pinned bytes.
+
+== How a consumer pins one variant
+
+The same pin is used from application code, a build, a website, a desktop app, and a phone app.
+
+A build step runs `identity-pin`:
+
+[source,text]
+----
+node reference/cli.mjs --pin pin.json --out build
+----
+
+`pin.json` carries `origin`, `document`, `role`, `colorway`, `variant`, `tag`, and `sha256`.
+The command fetches the document, selects that variant, fetches the file, checks the hash, and writes the bytes.
+It does not scrape HTML.
+If the fetch follows a redirect onto another origin, the pin's origin and document URL stay as written.
+
+Application code, a website, and a desktop app call the reference resolver `resolveTyped` in `reference/resolve.mjs` (package name `@dev-centr/identity`).
+That package is the conformance implementation.
+It is not published to a registry in this version.
+Depend on the `reference/` directory of this repository.
+
+A phone app uses the same rules.
+A generated mobile binding is an output of the separate intermediate-language converter described below.
+This repository does not ship that binding.
+
+The reference resolver and the CLI are the identity implementation.
+They are not a stand-in for generated bindings in other languages.
+
+== Language bindings
+
+A general universal intermediate language, with one converter that emits language bindings, was discussed as its own package.
+It was not found as a repository or a spec in this pass, and it is not built here.
+
+This repository does not define that language, vendor its compiler, or become its home.
+The input to that converter is this document model: `schema/identity.schema.json` and the resolution algorithm in this spec.
+The outputs are language bindings.
+Those outputs are not checked into this repository until that converter exists and is run.
+Hand-writing a second parser per language is not a substitute.
+
+Until then, conformance runs against `reference/resolve.mjs`.
+
+== Examples
+
+Fictional hosts live under `examples/`.
+They are not DevCentr assets.
+
+* `examples/person/` is one person and one mark.
+* `examples/company/` is a company. The root document only links two products. Each child holds its own files. Ledger is on its own origin. Lantern has no domain, so Northwind hosts that document.
+* `examples/variants/` is one slot with three variants.
+* `examples/catalog/` has an unknown role and an `extra` asset. Typed resolve ignores both. A catalog dump keeps them.

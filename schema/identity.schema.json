@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dev-centr/identity/raw/main/schema/identity.schema.json",
+  "title": "Identity document",
+  "description": "Identity spec 1. Unknown fields are allowed. Consumers ignore fields they do not know. A slot's variants array holds the files for that one role and colorway. At most one variant in a slot has default true. The reference resolver also rejects an empty variants array and a second default.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["spec", "name", "url", "use", "resources"],
+  "properties": {
+    "spec": { "const": "1" },
+    "name": { "type": "string", "minLength": 1 },
+    "url": { "type": "string", "pattern": "^https://" },
+    "use": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["default"],
+      "properties": {
+        "default": { "type": "string", "minLength": 1 },
+        "note": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/slot" }
+    },
+    "includes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/include" }
+    },
+    "extra": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/extra" }
+    }
+  },
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "role", "colorway", "variants"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "colorway": { "enum": ["full", "mono", "on-light", "on-dark"] },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/variant" }
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "tag", "mediaType", "url", "sha256"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "tag": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "mediaType": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "default": { "type": "boolean" }
+      }
+    },
+    "include": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "name", "relation", "url"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "relation": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "extra": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "mediaType", "url", "sha256", "tag"],
+      "anyOf": [
+        { "required": ["name"] },
+        { "required": ["label"] }
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "mediaType": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "tag": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
