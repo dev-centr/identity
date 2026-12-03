@@ -15,9 +15,10 @@ ifdef::env-github[]
 <br />
 <h3 align="center">Identity</h3>
 <p align="center">
-A publisher hosts one JSON file. An app pins one variant of a mark.<br />
+A JSON manifest at <code>/.well-known/identity.json</code> for publishing and SHA-256 pinning brand assets over HTTPS.
 <br />
-<a href="https://docs.devcentr.org/identity/"><strong>Explore the docs »</strong></a>
+<br />
+<a href="https://docs.devcentr.org/identity/"><strong>Explore the docs &raquo;</strong></a>
 <br />
 <br />
 <a href="https://github.com/dev-centr/identity/issues">Report Bug</a>
@@ -31,7 +32,7 @@ endif::[]
 ifndef::env-github[]
 = Identity
 
-A publisher hosts one JSON file. An app pins one variant of a mark.
+A JSON manifest at `/.well-known/identity.json` for publishing and SHA-256 pinning brand assets over HTTPS.
 
 link:https://docs.devcentr.org/identity/[Explore the docs »]
 endif::[]
@@ -45,95 +46,178 @@ toc::[]
 </details>
 ++++
 
-== About
+== Overview
 
-Identity is a small web protocol for people and for companies.
-The publisher hosts the document.
-A consumer fetches that host directly and pins one file by hash.
-A catalog may index publishers later.
-It is not in the fetch path.
+Identity (spec `"1"`) defines a JSON manifest hosted by a person or company at `GET https://<host>/.well-known/identity.json`.
+Apps fetch that file over HTTPS and pin one asset variant by SHA-256.
+A human brand page can link to the raw JSON and tagged files, while apps read the JSON endpoint and catalogs index publishers out of band.
 
-The well-known URI is `https://<host>/.well-known/identity.json`.
-That is the intended registration.
-This repository does not file an IANA registration.
+* **Spec:** link:spec/identity.adoc[spec/identity.adoc] (published at link:https://docs.devcentr.org/identity/[docs.devcentr.org/identity])
+* **JSON Schema:** link:schema/identity.schema.json[schema/identity.schema.json]
+* **Examples:** link:examples/[examples/] (`person/`, `company/`, `variants/`, `catalog/`)
+* **Reference resolver and CLI:** link:reference/resolve.mjs[reference/resolve.mjs] (`@dev-centr/identity`, used from a checkout) and `node reference/cli.mjs --pin pin.json --out build`
+* **Conformance suite:** `node conformance/run.mjs`
 
-The normative text is link:spec/identity.adoc[spec/identity.adoc].
-The machine-readable shape is link:schema/identity.schema.json[schema/identity.schema.json].
-Worked documents are in `examples/`.
+ifdef::env-github[]
+++++
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+++++
+endif::[]
 
-== Who this is for
+== Publish an identity file
 
-Publishers who can put a file on a host they control, and developers who need to pin one variant from an app, a build, a website, or a desktop app.
+Serve `https://<host>/.well-known/identity.json` over HTTPS.
+Host each variant file at an immutable `https://` URL for its `tag`, and publish any new drawing under a new `tag`.
 
-== Pin one file from a build
+[source,json]
+----
+{
+  "spec": "1",
+  "name": "Ada Lovelace",
+  "url": "https://ada.example",
+  "use": { "default": "mark" },
+  "resources": [
+    {
+      "id": "mark",
+      "role": "mark",
+      "colorway": "full",
+      "variants": [
+        {
+          "id": "mark",
+          "tag": "1",
+          "mediaType": "image/svg+xml",
+          "url": "https://ada.example/.well-known/identity/mark/1.svg",
+          "sha256": "57daf293aa5aecb5d3d707a4c3313109efa8c552cb391450d2a19ea2397e563f",
+          "default": true
+        }
+      ]
+    }
+  ]
+}
+----
 
-`identity-pin` fetches the pinned document, checks SHA-256, and writes the bytes.
-It does not read HTML.
+The `/.well-known/identity.json` path follows RFC 8615 conventions; this repository has no IANA registration.
+Worked manifests for a person, a company with linked products, multi-variant rotation, and extra catalog assets live under link:examples/[examples/].
+
+ifdef::env-github[]
+++++
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+++++
+endif::[]
+
+== Pin a variant
+
+A pin binds five values: `origin`, `document`, `variant`, `tag`, and lowercase hex `sha256`.
+Any SHA-256 mismatch fails verification.
+If a fetch redirects to another origin, the original `origin` and `document` pin stays intact and the downloaded bytes still have to match `sha256`.
+
+=== From a build step
+
+Write a `pin.json` with the pin fields plus the requested `role` and `colorway`:
+
+[source,json]
+----
+{
+  "origin": "https://ada.example",
+  "document": "https://ada.example/.well-known/identity.json",
+  "role": "mark",
+  "colorway": "full",
+  "variant": "mark",
+  "tag": "1",
+  "sha256": "57daf293aa5aecb5d3d707a4c3313109efa8c552cb391450d2a19ea2397e563f"
+}
+----
+
+Run the build CLI from a checkout of this repository:
 
 [source,text]
 ----
 node reference/cli.mjs --pin pin.json --out build
 ----
 
-`pin.json` has `origin`, `document`, `role`, `colorway`, `variant`, `tag`, and `sha256`.
+The CLI fetches `pin.document` over HTTPS, selects the variant, downloads the asset, checks its SHA-256, and writes the verified bytes into `build/`.
 
-The same rules are in the reference package `@dev-centr/identity` (`reference/resolve.mjs`, export `resolveTyped`).
-That package is the conformance implementation in this repository.
-It is not published to npm yet.
-It is not a generated binding from another language.
+=== From application code
+
+Import the reference resolver from `reference/` (package name `@dev-centr/identity`, unpublished):
 
 [source,javascript]
 ----
-import { resolveTyped } from "@dev-centr/identity";
+import { resolveTyped, sha256Hex } from "./reference/resolve.mjs";
+
+const doc = await fetch(pin.document).then((res) => res.json());
+const resolved = resolveTyped(doc, {
+  role: pin.role,
+  colorway: pin.colorway,
+  variantId: pin.variant,
+  tag: pin.tag,
+  sha256: pin.sha256,
+  origin: pin.origin,
+  document: pin.document,
+});
+if (!resolved.ok) throw new Error(resolved.error);
+
+const bytes = Buffer.from(await (await fetch(resolved.variant.url)).arrayBuffer());
+if (sha256Hex(bytes) !== pin.sha256) throw new Error("sha256 mismatch");
 ----
 
-Depend on the `reference/` directory until a registry release exists.
-The natural registry for that JavaScript package is npm.
-This pass does not publish it.
+`resolved.variants` contains only the selected slot's `variants` array for rotation.
 
-== Language bindings
+ifdef::env-github[]
+++++
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+++++
+endif::[]
 
-A separate intermediate language was discussed as the converter that would emit D, TypeScript, and mobile bindings from one document model.
-That language is its own package.
-It is not in this repository: there is no compiler, no generator, and no vendored copy.
+== Document model and resolution
 
-The input that converter should read is this spec and `schema/identity.schema.json`.
-The bindings would be its outputs.
-They are not checked in here, because that converter was not found and is not built in this repo.
+* **Fixed roles:** `mark` (symbol), `wordmark` (name only), `lockup` (symbol plus name), `app-icon` (application icon). Unknown roles are allowed in the document; typed resolution ignores them, while catalogs index them.
+* **Colorways:** `full` (default when omitted), `mono`, `on-light`, `on-dark`.
+* **Slots and variants:** Each slot pairs a `role` and `colorway` with a non-empty `variants` array. Apps that rotate drawings of one asset type rotate inside that array. The default variant is the entry marked `"default": true` (at most one per slot), or `variants[0]` when none is flagged.
+* **`extra`:** Holds the rest of a brand package (posters, photography, guidelines). Typed resolution ignores `extra`; catalogs load both `resources` and `extra`.
+* **`includes`:** Links other identity documents (such as `relation: "product"`) for discovery with cycle detection. Each child hosts its own document and asset bytes; parent documents link child URLs. A consumer with a known pin fetches that document URL directly.
+* **Versioning:** `spec` is `"1"`. Changes within spec 1 are additive, and consumers ignore unknown fields. See link:VERSIONING.adoc[VERSIONING.adoc].
+
+=== Resolution order
+
+. Match the requested fixed `role` and `colorway`.
+. Fall back to the same `role` with colorway `full`.
+. Fall back to `use.default` (when it is a fixed role), preferring colorway `full`.
+. Within the chosen slot, select the requested `variant`/`tag`, else the `"default": true` variant, else `variants[0]`.
+. Verify lowercase hex `sha256` before use.
+
+ifdef::env-github[]
+++++
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+++++
+endif::[]
 
 == Conformance
+
+Run the conformance suite with Node.js:
 
 [source,text]
 ----
 node conformance/run.mjs
 ----
 
-The suite reads `conformance/fixtures/` and `conformance/expected.json`.
-It checks the reference resolver and the pin CLI.
+It checks link:conformance/fixtures/[conformance/fixtures/], link:conformance/expected.json[conformance/expected.json], all manifests under `examples/`, the reference resolver (`reference/resolve.mjs`), and the build CLI (`reference/cli.mjs`).
 
-== Versioning
-
-Spec `"1"` accepts additive fields only.
-See link:VERSIONING.adoc[VERSIONING.adoc].
+ifdef::env-github[]
+++++
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+++++
+endif::[]
 
 == Built With
 
-|===
-| Role | Stack
-
-| Document
-| JSON, HTTPS
-
-| Reference resolver and CLI
-| Node.js
-
-| Docs
-| AsciiDoc on the DevCentr docs hub
-|===
+* **Format:** JSON (link:https://json-schema.org/[JSON Schema Draft 2020-12]), HTTPS
+* **Reference resolver and CLI:** link:https://nodejs.org/[Node.js] (zero external dependencies)
+* **Docs:** link:https://asciidoc.org/[AsciiDoc] on the link:https://docs.devcentr.org/identity/[DevCentr docs hub]
 
 == Changelog
 
-link:CHANGELOG.adoc[CHANGELOG.adoc] points at the published changelog.
+See link:CHANGELOG.adoc[CHANGELOG.adoc] or the published link:https://docs.devcentr.org/identity/changelog/[changelog].
 
 == License
 
