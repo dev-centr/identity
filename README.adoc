@@ -15,7 +15,7 @@ ifdef::env-github[]
 <br />
 <h3 align="center">Identity</h3>
 <p align="center">
-A JSON manifest at <code>/.well-known/identity.json</code> for publishing and SHA-256 pinning brand assets over HTTPS.
+A person or company serves an identity document for their host at <code>/.well-known/identity.json</code>, and other software pins files from it by SHA-256.
 <br />
 <br />
 <a href="https://docs.devcentr.org/identity/"><strong>Explore the docs &raquo;</strong></a>
@@ -32,7 +32,7 @@ endif::[]
 ifndef::env-github[]
 = Identity
 
-A JSON manifest at `/.well-known/identity.json` for publishing and SHA-256 pinning brand assets over HTTPS.
+A person or company serves an identity document for their host at `/.well-known/identity.json`, and other software pins files from it by SHA-256.
 
 link:https://docs.devcentr.org/identity/[Explore the docs »]
 endif::[]
@@ -48,9 +48,12 @@ toc::[]
 
 == Overview
 
-Identity (spec `"1"`) defines a JSON manifest hosted by a person or company at `GET https://<host>/.well-known/identity.json`.
-Apps fetch that file over HTTPS and pin one asset variant by SHA-256.
-A human brand page can link to the raw JSON and tagged files, while apps read the JSON endpoint and catalogs index publishers out of band.
+Identity (spec `"1"`) is a JSON document a person or company hosts at `GET https://<host>/.well-known/identity.json`.
+It names them, points to their site, and lists files other software can pin by SHA-256.
+Marks, wordmarks, lockups, and app icons are the typed files; `extra` holds the rest of the package.
+Apps fetch the JSON over HTTPS and read only the typed slot they asked for.
+They do not scrape the brand page; the brand page should link to the raw JSON and tagged files.
+A catalog reads the file the publisher hosts to index the whole package, and the catalog is not in the fetch path.
 
 * **Spec:** link:spec/identity.adoc[spec/identity.adoc] (published at link:https://docs.devcentr.org/identity/[docs.devcentr.org/identity])
 * **JSON Schema:** link:schema/identity.schema.json[schema/identity.schema.json]
@@ -67,7 +70,7 @@ endif::[]
 == Publish an identity file
 
 Serve `https://<host>/.well-known/identity.json` over HTTPS.
-Host each variant file at an immutable `https://` URL for its `tag`, and publish any new drawing under a new `tag`.
+Keep each variant file at an immutable `https://` URL for its `tag`, and publish a changed file at a new `tag`.
 
 [source,json]
 ----
@@ -96,8 +99,8 @@ Host each variant file at an immutable `https://` URL for its `tag`, and publish
 }
 ----
 
-The `/.well-known/identity.json` path follows RFC 8615 conventions; this repository has no IANA registration.
-Worked manifests for a person, a company with linked products, multi-variant rotation, and extra catalog assets live under link:examples/[examples/].
+The `/.well-known/identity.json` path follows RFC 8615; it has no IANA registration.
+Examples for a person, a company with linked products, multiple variants in one slot, and `extra` catalog files live under link:examples/[examples/].
 
 ifdef::env-github[]
 ++++
@@ -107,9 +110,9 @@ endif::[]
 
 == Pin a variant
 
-A pin binds five values: `origin`, `document`, `variant`, `tag`, and lowercase hex `sha256`.
-Any SHA-256 mismatch fails verification.
-If a fetch redirects to another origin, the original `origin` and `document` pin stays intact and the downloaded bytes still have to match `sha256`.
+A pin records five values: `origin`, `document` (the document URL), `variant` (the variant id), `tag`, and lowercase hex `sha256`.
+A SHA-256 mismatch fails verification.
+If a fetch redirects to another origin, the pin keeps its original `origin` and `document` URL, and the downloaded bytes still must match `sha256`.
 
 === From a build step
 
@@ -135,11 +138,11 @@ Run the build CLI from a checkout of this repository:
 node reference/cli.mjs --pin pin.json --out build
 ----
 
-The CLI fetches `pin.document` over HTTPS, selects the variant, downloads the asset, checks its SHA-256, and writes the verified bytes into `build/`.
+The CLI fetches `pin.document` over HTTPS, selects the variant, downloads the file, checks its SHA-256, and writes the verified bytes into `build/`.
 
 === From application code
 
-Import the reference resolver from `reference/` (package name `@dev-centr/identity`, unpublished):
+Import the reference resolver from a checkout of `reference/` (package name `@dev-centr/identity`, unpublished):
 
 [source,javascript]
 ----
@@ -161,7 +164,7 @@ const bytes = Buffer.from(await (await fetch(resolved.variant.url)).arrayBuffer(
 if (sha256Hex(bytes) !== pin.sha256) throw new Error("sha256 mismatch");
 ----
 
-`resolved.variants` contains only the selected slot's `variants` array for rotation.
+`resolved.variants` holds only the selected slot's `variants` array for apps that pick another file of the same role and colorway.
 
 ifdef::env-github[]
 ++++
@@ -171,20 +174,20 @@ endif::[]
 
 == Document model and resolution
 
-* **Fixed roles:** `mark` (symbol), `wordmark` (name only), `lockup` (symbol plus name), `app-icon` (application icon). Unknown roles are allowed in the document; typed resolution ignores them, while catalogs index them.
+* **Fixed roles:** `mark` (symbol), `wordmark` (name only), `lockup` (symbol plus name), `app-icon` (application icon). Unknown roles are allowed in the document. Typed resolution ignores them, and catalogs can index them.
 * **Colorways:** `full` (default when omitted), `mono`, `on-light`, `on-dark`.
-* **Slots and variants:** Each slot pairs a `role` and `colorway` with a non-empty `variants` array. Apps that rotate drawings of one asset type rotate inside that array. The default variant is the entry marked `"default": true` (at most one per slot), or `variants[0]` when none is flagged.
-* **`extra`:** Holds the rest of a brand package (posters, photography, guidelines). Typed resolution ignores `extra`; catalogs load both `resources` and `extra`.
-* **`includes`:** Links other identity documents (such as `relation: "product"`) for discovery with cycle detection. Each child hosts its own document and asset bytes; parent documents link child URLs. A consumer with a known pin fetches that document URL directly.
-* **Versioning:** `spec` is `"1"`. Changes within spec 1 are additive, and consumers ignore unknown fields. See link:VERSIONING.adoc[VERSIONING.adoc].
+* **Slots and variants:** Each slot pairs one `role` and one `colorway` with a non-empty `variants` array. An app that wants another file of the same role and colorway uses another entry in that slot's `variants` array. The default variant is the entry with `"default": true` (at most one per slot), or `variants[0]` when none has that flag.
+* **`extra`:** Holds the rest of the package (such as posters, photos, or guidelines). Typed resolution ignores `extra`; catalogs can read both `resources` and `extra`.
+* **`includes`:** Links to other identity documents for discovery, with `relation: "product"` as the known relation. Discovery walks guard against cycles. Each child hosts its own document and files, and the parent does not copy child bytes. An app with a known pin fetches that document directly and does not walk `includes`.
+* **Versioning:** `spec` is `"1"`. Changes inside spec 1 are additive only, and consumers ignore unknown fields. See link:VERSIONING.adoc[VERSIONING.adoc].
 
 === Resolution order
 
 . Match the requested fixed `role` and `colorway`.
 . Fall back to the same `role` with colorway `full`.
 . Fall back to `use.default` (when it is a fixed role), preferring colorway `full`.
-. Within the chosen slot, select the requested `variant`/`tag`, else the `"default": true` variant, else `variants[0]`.
-. Verify lowercase hex `sha256` before use.
+. Within the chosen slot, pick the requested `variant`/`tag`, else the `"default": true` variant, else `variants[0]`.
+. Check lowercase hex `sha256` before use; a mismatch fails.
 
 ifdef::env-github[]
 ++++
@@ -201,7 +204,7 @@ Run the conformance suite with Node.js:
 node conformance/run.mjs
 ----
 
-It checks link:conformance/fixtures/[conformance/fixtures/], link:conformance/expected.json[conformance/expected.json], all manifests under `examples/`, the reference resolver (`reference/resolve.mjs`), and the build CLI (`reference/cli.mjs`).
+It checks link:conformance/fixtures/[conformance/fixtures/], link:conformance/expected.json[conformance/expected.json], all files under `examples/`, the reference resolver (`reference/resolve.mjs`), and the build CLI (`reference/cli.mjs`).
 
 ifdef::env-github[]
 ++++
